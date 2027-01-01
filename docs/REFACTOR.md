@@ -21,7 +21,7 @@ reproduced the golden hashes.
 | Original state | the "version 1.0" commit (2024-08-12), the last upstream commit before the refactor; the first commit is of 2024-06-20 |
 | Build before | Eclipse CDT generated makefiles, one `Release_*` directory per configuration (`makefile`, `objects.mk`, `sources.mk`, `subdir.mk`), driven by `compile_imodfit.sh`; `.cproject`/`.project`/`.settings` project metadata |
 | Version now | `main`. On 2027-01-01 the history was squashed into a single commit, so the commits this record describes are no longer in git; they are identified below by date and content. |
-| chaconlib pin | `b50a8ba` (`IMOD_CHACONLIB_TAG`) |
+| chaconlib pin | `f0ca4f4` (`IMOD_CHACONLIB_TAG`) |
 
 ## What moved out
 

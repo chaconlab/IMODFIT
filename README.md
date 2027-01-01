@@ -78,7 +78,7 @@ required at configure time because `imodfit` needs them.
 | `IMOD_INTEL` | `OFF` | Intel oneAPI icpx + MKL instead of g++ + reference LAPACK/BLAS; the executables drop the `_gcc` suffix (`imodfit_mkl`, `pdb2vol`, `rmsd`) |
 | `IMOD_BUILD_EXTRA_TOOLS` | `OFF` | additionally build `pdbtool_gcc` (GCC) / `pdb` (Intel) and `montool_gcc` (GCC only); the default build produces exactly the binaries the old scripts did |
 | `IMOD_USE_ENV_FLAGS` | `OFF` | honour `CXXFLAGS`, `CFLAGS`, `CPPFLAGS` and `LDFLAGS` from the environment; off by default, and cleared before `project()`, so an active conda environment cannot silently change the numbers |
-| `IMOD_CHACONLIB_TAG` | `b50a8ba` | chaconlib commit fetched by `FetchContent` |
+| `IMOD_CHACONLIB_TAG` | `f0ca4f4` | chaconlib commit fetched by `FetchContent` |
 | `IMOD_ARPACK_LIB`, `IMOD_LAPACK_LIB`, `IMOD_BLAS_LIB`, `IMOD_FFTW3F_LIB`, `IMOD_FFTW_INCLUDE_DIR` | autodetected | point CMake at one dependency directly |
 
 ## Other flavors
