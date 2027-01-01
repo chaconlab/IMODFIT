@@ -6,7 +6,7 @@ The iMOD, iMORPH and iLMODE suites live in the IMOD repository and the
 hashes the merged repository checked before the split.
 
 ```
-./compile.sh gcc
+cmake -S . -B build && cmake --build build -j
 tests/golden/check.sh                 # temporary work dir
 tests/golden/check.sh /tmp/g          # chosen work dir
 ```

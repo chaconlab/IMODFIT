@@ -342,8 +342,7 @@ else()
 endif()
 
 # ---------------------------------------------------------------------------
-# Optional extras, off by default so that the default build matches
-# compile_imodfit.sh:
+# Optional extras, off by default, as the old compile_imodfit.sh left them out:
 #   pdbtool_gcc (GCC) / pdb (Intel): chaconlib's apps/pdb
 #   montool (src/montool): model/map tool taken from the sbg tree, which had no
 #   build configuration for it; GCC flags are those of voltool, new, not inherited
@@ -364,7 +363,7 @@ if(IMOD_BUILD_EXTRA_TOOLS)
 endif()
 
 # ---------------------------------------------------------------------------
-# Convenience target matching compile_imodfit.sh
+# Convenience target: the tools the old compile_imodfit.sh built
 # ---------------------------------------------------------------------------
 set(_fit_targets tools pdb pdb2 volume nma nmafit imodfit pdb2vol rmsd)
 if(NOT IMOD_INTEL)

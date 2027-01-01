@@ -71,10 +71,10 @@ is no `IMOD_BIN_DIR`: every build tree against this source writes the same names
 `bin/`, so a verification build should run from a copy of the repository if the shipped
 binaries must stay untouched.
 
-`compile.sh [gcc|intel] [cmake args...]` and `compile_imodfit.sh [gcc|intel] [cmake args...]`
-are thin wrappers over the same configure and build commands (the latter builds the
-`imodfit_all` convenience target, the set of tools the old script produced). Extra arguments
-are forwarded to the configure step.
+`compile.sh` and `compile_imodfit.sh` were kept for a while as thin wrappers over the same
+configure and build commands. They were deleted on 2027-01-02: CMake is the only build, the
+flavor is `-DIMOD_INTEL=ON`, and `cmake --build build --target imodfit_all` builds the set of
+tools the old script produced.
 
 ## Code changes
 

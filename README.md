@@ -105,15 +105,10 @@ cmake -S . -B build -DIMOD_BUILD_EXTRA_TOOLS=ON
 cmake --build build -j
 ```
 
-The same builds through the wrapper scripts; extra arguments are forwarded to the configure
-step, and with no flavor they build every one whose toolchain is found:
+Only the tools the old build scripts produced:
 
 ```bash
-./compile.sh gcc          # every tool, GCC flavor
-./compile.sh intel        # every tool, Intel oneAPI flavor
-./compile.sh              # every flavor whose toolchain is available
-./compile.sh gcc -DCMAKE_PREFIX_PATH=/path/to/prefix
-./compile_imodfit.sh gcc  # the same build through target imodfit_all
+cmake --build build --target imodfit_all
 ```
 
 ## Tests
