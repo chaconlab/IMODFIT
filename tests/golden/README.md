@@ -22,7 +22,7 @@ scores, console output) must match exactly.
 ## Where the expected hashes come from
 
 They were generated from the GCC build of the IMODFIT `refactor` branch
-(4588d01) and have held unchanged through the merge with IMOD and the later
+(as of the iMORPH merge, 2026-12-03) and have held unchanged through the merge with IMOD and the later
 split.
 
 ## Scope

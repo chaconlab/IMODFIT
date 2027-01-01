@@ -18,25 +18,25 @@ reproduced the golden hashes.
 
 | | |
 |---|---|
-| Original state | `12fcebb` (2024-08-12, "version 1.0", last upstream commit before the refactor; first commit `09cd03e`, 2024-06-20) |
+| Original state | the "version 1.0" commit (2024-08-12), the last upstream commit before the refactor; the first commit is of 2024-06-20 |
 | Build before | Eclipse CDT generated makefiles, one `Release_*` directory per configuration (`makefile`, `objects.mk`, `sources.mk`, `subdir.mk`), driven by `compile_imodfit.sh`; `.cproject`/`.project`/`.settings` project metadata |
-| Version now | `main` `c21a0b5` |
+| Version now | `main`. On 2027-01-01 the history was squashed into a single commit, so the commits this record describes are no longer in git; they are identified below by date and content. |
 | chaconlib pin | `b50a8ba` (`IMOD_CHACONLIB_TAG`) |
 
 ## What moved out
 
-| What | Where | Why | Commit |
+| What | Where | Why | Date |
 |---|---|---|---|
-| `src/libtools`, `src/libpdb`, `src/libvolume`, `src/libnma`, `src/libnmafit`, `src/libgausscorr` | chaconlib (`src/libtools`, `src/libpdb`, `src/libvolume`, `src/libnma`, `src/libnmafit`) | one copy of every shared library for all chaconlab programs; compiled here with the same flags, so the objects are unchanged | `9103983` |
-| `src/cmdl`, `src/tclap` | chaconlib, then upstream TCLAP 1.2.5 fetched by chaconlib (`chacon::cli`) | one command-line parser for the whole family | `9103983`, `7152b48` |
-| `src/nmafit/nmafit.cpp` (iMORPH front end), `src/rmsd`, `src/pdb` | chaconlib `apps/nmafit`, `apps/rmsd`, `apps/pdb`; iMORPH itself is built by IMOD from the same source without `-DFITTING` | IMOD and IMODFIT are sibling applications on chaconlib; neither fetches the other | `7f44886`, `aef476d` |
-| `src/pdb2vol` | chaconlib `apps/pdb2vol` | byte-identical to FRODOCK's copy | `439a112` |
-| `src/voltool` | chaconlib `apps/voltool` | ADP_EM builds it too | `00acd69` |
-| `imode`, `imc`, `imove`, `imodview`, `defprot`, `pcatool`, `pdbtool`, `rmsd`, iMORPH | IMOD | they arrived with the 2026-12-03 merge of iMOD and iMORPH and left when the family was split | `7f44886` |
-| `nmacm`, `nmatool` | NMA | Cartesian NMA got its own repository | `7f44886` |
-| `imorph_test/`, `bin/imorph_*`, the CCMV morphing assets | IMOD | they belong to iMORPH | `7f44886` |
-| `libgausscorr` | deleted from chaconlib (`173e00d`) | no program links it any more | `1e824eb` |
-| `Release_*` directories, `.cproject`, `.project`, `.settings`, the Eclipse-generated `.gitignore` placeholders | deleted | replaced by `CMakeLists.txt` | `afff535`, `3ff9d61` |
+| `src/libtools`, `src/libpdb`, `src/libvolume`, `src/libnma`, `src/libnmafit`, `src/libgausscorr` | chaconlib (`src/libtools`, `src/libpdb`, `src/libvolume`, `src/libnma`, `src/libnmafit`) | one copy of every shared library for all chaconlab programs; compiled here with the same flags, so the objects are unchanged | 2026-12-21 |
+| `src/cmdl`, `src/tclap` | chaconlib, then upstream TCLAP 1.2.5 fetched by chaconlib (`chacon::cli`) | one command-line parser for the whole family | 2026-12-21, 2026-12-29 |
+| `src/nmafit/nmafit.cpp` (iMORPH front end), `src/rmsd`, `src/pdb` | chaconlib `apps/nmafit`, `apps/rmsd`, `apps/pdb`; iMORPH itself is built by IMOD from the same source without `-DFITTING` | IMOD and IMODFIT are sibling applications on chaconlib; neither fetches the other | 2026-12-21, 2026-12-22 |
+| `src/pdb2vol` | chaconlib `apps/pdb2vol` | byte-identical to FRODOCK's copy | 2026-12-23 |
+| `src/voltool` | chaconlib `apps/voltool` | ADP_EM builds it too | 2026-12-28 |
+| `imode`, `imc`, `imove`, `imodview`, `defprot`, `pcatool`, `pdbtool`, `rmsd`, iMORPH | IMOD | they arrived with the 2026-12-03 merge of iMOD and iMORPH and left when the family was split | 2026-12-21 |
+| `nmacm`, `nmatool` | NMA | Cartesian NMA got its own repository | 2026-12-21 |
+| `imorph_test/`, `bin/imorph_*`, the CCMV morphing assets | IMOD | they belong to iMORPH | 2026-12-21 |
+| `libgausscorr` | deleted from chaconlib | no program links it any more | 2026-12-30 |
+| `Release_*` directories, `.cproject`, `.project`, `.settings`, the Eclipse-generated `.gitignore` placeholders | deleted | replaced by `CMakeLists.txt` | 2026-12-04 |
 
 `src/montool` is the one program source that stayed. It came from the frozen sbg tree, which
 had no build configuration for it, and is an optional extra here.
@@ -60,11 +60,11 @@ Options that exist to protect the numbers:
   `-DIMOD_INTEL=ON -DCMAKE_CXX_COMPILER=<g++>` would configure, print the Intel toolchain and
   apply the Intel flags while compiling with the wrong compiler.
 - The Intel flavor adds `-fp-model=precise`. icpx defaults to `-fp-model=fast`, which reorders
-  floating-point arithmetic (`c3c4521`).
+  floating-point arithmetic (since 2026-12-30).
 - The ten `-U_FORTIFY_SOURCE` applications copied from the old `subdir.mk` files were dropped
-  (`afff535`). They were a workaround: `Element::sym` was a `char[2]` holding a two-character
-  symbol plus its NUL, so a fortified `libpdb` aborted before `main`. The overflow is fixed in
-  source in `ccf9246`, so keeping the flag would only hide the next overflow of the same kind.
+  with the move to CMake (2026-12-04). They were a workaround: `Element::sym` was a `char[2]` holding a two-character
+  symbol plus its NUL, so a fortified `libpdb` aborted before `main`. The overflow was fixed in
+  source on 2026-12-03, so keeping the flag would only hide the next overflow of the same kind.
 
 Executables are written to the tracked `bin/` and static libraries to `<build dir>/lib`. There
 is no `IMOD_BIN_DIR`: every build tree against this source writes the same names into the same
@@ -81,18 +81,18 @@ are forwarded to the configure step.
 Most of the code this repository used to carry now lives in chaconlib, so its own history is
 mostly build and ownership moves. What its history shows:
 
-| Kind | Commits |
+| Kind | Date |
 |---|---|
-| Build system replaced by CMake, Eclipse metadata and generated `.gitignore` files removed | `afff535`, `3ff9d61`, `2bddba6` |
-| GCC build configurations added for tools that only had Intel ones, and `compile_imodfit.sh` made usable (create `lib/` and `bin/`, skip directories without a makefile, report failures) | `63850ff`, `5b44050` |
-| Memory errors, undefined behaviour and `printf` mismatches fixed (found with GCC 13, glibc FORTIFY and ASan/UBSan runs) | `ccf9246` |
-| Sources moved to chaconlib; repository reduced to the iMODFIT tools | `9103983`, `7f44886`, `aef476d`, `439a112`, `00acd69` |
-| Commented-out code removed (token-identical once comments are stripped) | `0ed58e4` |
-| Unused variables and dead assignments removed | `0d4168e` |
-| Command-line parser unified on `chacon::cli` (upstream TCLAP 1.2.5) | `7152b48` |
-| `montool` `main()` split: target threshold/crop, resize, and the model projection plus correlation tail moved out verbatim (204 lines to 130) | `8bb030f` |
-| Intel flavor corrected: `-fp-model=precise` | `c3c4521` |
-| Shipped binaries rebuilt from the current sources with a clean environment | `2bddba6`, `f2055a0`, `cdc544b`, `1f3f4a1`, `228880f`, `72f7dd6`, `c21a0b5` |
+| Build system replaced by CMake, Eclipse metadata and generated `.gitignore` files removed | 2026-12-04 |
+| GCC build configurations added for tools that only had Intel ones, and `compile_imodfit.sh` made usable (create `lib/` and `bin/`, skip directories without a makefile, report failures) | 2026-12-03 |
+| Memory errors, undefined behaviour and `printf` mismatches fixed (found with GCC 13, glibc FORTIFY and ASan/UBSan runs) | 2026-12-03 |
+| Sources moved to chaconlib; repository reduced to the iMODFIT tools | 2026-12-21 to 2026-12-28 |
+| Commented-out code removed (token-identical once comments are stripped) | 2026-12-29 |
+| Unused variables and dead assignments removed | 2026-12-29 |
+| Command-line parser unified on `chacon::cli` (upstream TCLAP 1.2.5) | 2026-12-29 |
+| `montool` `main()` split: target threshold/crop, resize, and the model projection plus correlation tail moved out verbatim (204 lines to 130) | 2026-12-30 |
+| Intel flavor corrected: `-fp-model=precise` | 2026-12-30 |
+| Shipped binaries rebuilt from the current sources with a clean environment | 2026-12-04, 2026-12-23, and five times on 2026-12-30 |
 
 ## Behaviour changes
 
@@ -100,33 +100,33 @@ Every change below can alter an output. The golden manifest (`tests/golden/expec
 10 hashes) was not regenerated at any point in the refactor: the fixes either affect cases the
 suite does not cover, or were already in the tree when the manifest was first written.
 
-| Change | Commit | Effect and reference |
+| Change | Date | Effect and reference |
 |---|---|---|
-| `nmafit.cpp`: `delta_avgscore` was written to the score file before its first assignment | `ccf9246` | `D_Score_Avg` goes from an uninitialised value to `0`. Recorded in `VERIFICATION.md`: the four `f_score.txt` are the only files that differ from the original. The manifest was created afterwards (`254bd2e`) and already holds the fixed value |
-| `nmafit.cpp`: the CA model's 6D pose refinement used the weights profile of the coarse-grained model on the N,CA,C selections, reading past the end of the array | `ccf9246` | CA-model morphing trajectories change. iMODFIT's own golden cases use `-m 2` and are unaffected |
-| `montool`: `convoluteK_nopad` takes the kernel width and derives its border; both call sites passed the border, so the border became 0 and only `kernel[0]` was applied | `63ebca4`, `0b93434` | The `--segment` path produced an all-zero filtered volume and then crashed in `FOPS::crop` with negative dimensions (exit 139). The default and `--table` correlation values change: for `1sx4A`/`1oel` at `--res 6` from `-nan` to a number, at `--res 10` from `0.634929` to `0.718293`. `montool` has no golden case |
-| chaconlib `c959fc8`: a residue without the atoms `-m 1` needs, or an input that already is a C5 model, ends with an error | `e2ea144` | crash or NaN modes become a clear error |
-| chaconlib `88f39dd`: heap overflow in `libpdb` with long file paths, two crashes of the CA model | `6b8f6b4` | crash becomes a correct run |
-| chaconlib `c7ebb32`: path length limits removed from `pdb2vol`, `pdbtool`, `voltool`, `rmsd`; overflow for a file without extension in a directory whose name contains a dot | `cec0921` | long paths work; short paths unchanged |
-| chaconlib `173e00d`: sources and headers no program links are deleted | `1e824eb` | no output change |
-| chaconlib `79eb2c7`: fixes from the review of the tools and file formats; an MRC map off the grid changes its start indices | `db1337c` | listed in the chaconlib commit |
-| chaconlib `3d6bd68`, `a152fa3`, `b50a8ba`: bug fixes and Ile/Val angles; `diag`, `writeCharge`, `writeVDW`/`writeELE`; the `vwMCA3x` body boundary of the N,CA,C model | `a75f0cd`, `2a14167`, `f04fb3a` | each pin was taken only after the golden run passed |
-| Shipped Intel binaries rebuilt with `-fp-model=precise` | `1f3f4a1` | against g++ the golden correlations are the same and the fitted coordinates agree to 0.002 A; the binaries now need GLIBC 2.38 and MKL 2026 |
+| `nmafit.cpp`: `delta_avgscore` was written to the score file before its first assignment | 2026-12-03 | `D_Score_Avg` goes from an uninitialised value to `0`. Recorded in `VERIFICATION.md`: the four `f_score.txt` are the only files that differ from the original. The manifest was created afterwards (also 2026-12-03) and already holds the fixed value |
+| `nmafit.cpp`: the CA model's 6D pose refinement used the weights profile of the coarse-grained model on the N,CA,C selections, reading past the end of the array | 2026-12-03 | CA-model morphing trajectories change. iMODFIT's own golden cases use `-m 2` and are unaffected |
+| `montool`: `convoluteK_nopad` takes the kernel width and derives its border; both call sites passed the border, so the border became 0 and only `kernel[0]` was applied | 2026-12-30 (two commits) | The `--segment` path produced an all-zero filtered volume and then crashed in `FOPS::crop` with negative dimensions (exit 139). The default and `--table` correlation values change: for `1sx4A`/`1oel` at `--res 6` from `-nan` to a number, at `--res 10` from `0.634929` to `0.718293`. `montool` has no golden case |
+| chaconlib pin: a residue without the atoms `-m 1` needs, or an input that already is a C5 model, ends with an error | 2026-12-30 | crash or NaN modes become a clear error |
+| chaconlib pin: heap overflow in `libpdb` with long file paths, two crashes of the CA model | 2026-12-30 | crash becomes a correct run |
+| chaconlib pin: path length limits removed from `pdb2vol`, `pdbtool`, `voltool`, `rmsd`; overflow for a file without extension in a directory whose name contains a dot | 2026-12-30 | long paths work; short paths unchanged |
+| chaconlib pin: sources and headers no program links are deleted | 2026-12-30 | no output change |
+| chaconlib pin: fixes from the review of the tools and file formats; an MRC map off the grid changes its start indices | 2026-12-30 | listed in `chaconlib/docs/REFACTOR.md` |
+| chaconlib pins: bug fixes and Ile/Val angles; `diag`, `writeCharge`, `writeVDW`/`writeELE`; the `vwMCA3x` body boundary of the N,CA,C model (the last is the code of `b50a8ba`) | 2026-12-30 | each pin was taken only after the golden run passed |
+| Shipped Intel binaries rebuilt with `-fp-model=precise` | 2026-12-30 | against g++ the golden correlations are the same and the fitted coordinates agree to 0.002 A; the binaries now need GLIBC 2.38 and MKL 2026 |
 
 ## Bugs left in place
 
 This repository has no `ISSUES.md`: the defects found in the code it carried were fixed in the
-same pass that recorded them (`ccf9246`), and the verdicts for every shared file whose copies
+same pass that recorded them (2026-12-03), and the verdicts for every shared file whose copies
 had diverged are in `chaconlib/DIVERGENCES.md`. Two things are deliberate rather than
 overlooked. The golden harness derives its case list from the outputs it actually produces, so
 the reported count is not self-policing; the note in `tests/golden/README.md` says so and names
 the hardening step that is still missing. And `montool` is built only in the GCC flavor and has
-no golden case, so the correlation change of `0b93434` is backed by the direct comparison
-recorded in that commit, not by the suite.
+no golden case, so the correlation change of 2026-12-30 is backed by the direct comparison
+recorded above, not by the suite.
 
 ## How the refactor was verified
 
-See `VERIFICATION.md`. In short: the original was `main` at `12fcebb`, built with
+See `VERIFICATION.md`. In short: the original was `main` at "version 1.0" (2024-08-12), built with
 `compile_imodfit.sh` (the g++ wrapper with `-D_FORTIFY_SOURCE=0`), and compared against HEAD on
 fixed commands: `imodfit 1sx4A.pdb 1oel.ccp4` (the golden cases `--filter 1` and `--filter 2`
 with seed 7 and 1500 iterations, plus seeds 11 and 12 with 800 and 600 iterations), `pdb2vol`
@@ -150,7 +150,7 @@ golden case, and its correlation output changed), and any input outside the test
 ## Fresh clone check (2026-12-30)
 
 Checked on a machine that had never held this code: a login node of the Ladon cluster,
-AlmaLinux 9.9, CMake 3.31.8, g++ 11.5.0. Cloned from the public remote at `c21a0b5`, then the
+AlmaLinux 9.9, CMake 3.31.8, g++ 11.5.0. Cloned from the public remote after the last binary rebuild of 2026-12-30, then the
 quick start as this README writes it, and then the quick-start example with the binary that build
 produced. Configure was given `-DCMAKE_PREFIX_PATH=<prefix>` because the node ships no development
 packages for FFTW3, LAPACK/BLAS, ARPACK or NLopt; that prefix came from conda-forge, and running
