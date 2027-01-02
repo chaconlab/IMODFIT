@@ -83,6 +83,8 @@ static void resizeTargetMap(vlVolume *map, vlVolume *map2)
 	if( debug ) cout << "montool> Re-sized Target Map (map2) " << map2->dim() << endl;
 
 	FOPS::writeFile(map2,name);
+	delete map2;
+	delete map;
 	exit(0);
 }
 
@@ -100,7 +102,7 @@ static void correlateModelWithTarget(vlVolume *map)
 	if(debug) printf("pdb2map> Kernel filter (resolution= %f)\n",resolution);
 	FOPS::compute_kernel_Gaussian(&kernel,&dim_vox,map->units().x(),resolution, sigma_factor);
 	// Padding Target Map ( to match "montool's" correlation )
-	map = FOPS::padVolume( map , vlDim( (dim_vox-1)/2, (dim_vox-1)/2,  (dim_vox-1)/2) );
+	map = FOPS::padVolume( map , vlDim( (dim_vox-1)/2, (dim_vox-1)/2,  (dim_vox-1)/2) ); // a new map: the caller keeps its own
 	if(debug) cout << "montool> Padded Target Volume size " << map->dim() << endl;
 
 	// MODEL MAP
@@ -127,6 +129,12 @@ static void correlateModelWithTarget(vlVolume *map)
 	value2=FOPS::correlation_frame(map,map_pdb,dim_vox,false);
 	printf("%8.6f ",value2);
 	if(debug) printf("\n");
+
+	delete map; // the padded copy
+	delete dummy;
+	delete map_pdb; // convoluteK_nopad() filled and returned it
+	delete pdb;
+	free(kernel);
 }
 
 int main(int argc, char *argv[])
@@ -158,16 +166,16 @@ int main(int argc, char *argv[])
 		int sigma_factor = 3;
 		FOPS::compute_kernel_Gaussian(&kernel,&dim_vox,map2->units().x(),resolution, sigma_factor);
 		// pading pdb-map
-		map2 = FOPS::padVolume( map2 , vlDim( (dim_vox-1)/2, (dim_vox-1)/2,  (dim_vox-1)/2) );
+		map2 = FOPS::padVolume( map2 , vlDim( (dim_vox-1)/2, (dim_vox-1)/2,  (dim_vox-1)/2), true ); // true: deletes the unpadded map
 		// also padding the original (initial) map (in order both maps share the same indexing)
-		map = FOPS::padVolume( map , vlDim( (dim_vox-1)/2, (dim_vox-1)/2,  (dim_vox-1)/2) );
+		map = FOPS::padVolume( map , vlDim( (dim_vox-1)/2, (dim_vox-1)/2,  (dim_vox-1)/2), true );
 		cout << "montool> Padded Target Volume size " << map2->dim() << endl;
 
 		// PDB MAP FILTRATION
 		printf("montool> Convoluting Model Volume (kernel size = %d)\n",dim_vox);
 		vlVolume *dummy = new vlVolume( map2 ); // makes copy from target map
 		dummy->clear(0);
-		map2 = FOPS::convoluteK_nopad(map2,dummy,kernel,dim_vox);
+		map2 = FOPS::convoluteK_nopad(map2,dummy,kernel,dim_vox,true); // returns "dummy"; true deletes the unfiltered map
 		cout << "montool> PDB Model Volume size " << map2->dim() << endl;
 
 		// Getting voxel values form Initial Map, but only from the equivalent voxels
@@ -201,7 +209,7 @@ int main(int argc, char *argv[])
 
 		if(pad_switch)
 		{
-			map2 = FOPS::padVolume( map2 , vlDim( padx, pady, padz ) );
+			map2 = FOPS::padVolume( map2 , vlDim( padx, pady, padz ), true );
 			cout << "montool> Padded Target Volume" << map2->dim() << endl;
 		}
 
@@ -209,6 +217,10 @@ int main(int argc, char *argv[])
 		printf("montool> Written output map: %s\n",name);
 
 		printf("montool> Successfull PDB-assisted segmentation!\n");
+		delete map;
+		delete map2;
+		delete mol;
+		free(kernel);
 		exit(0);
 	}
 
@@ -235,7 +247,7 @@ int main(int argc, char *argv[])
 
 	if(pad_switch)
 	{
-		map = FOPS::padVolume( map , vlDim( padx, pady, padz ) );
+		map = FOPS::padVolume( map , vlDim( padx, pady, padz ), true );
 		if(debug)
 			cout << "montool> Padded Target Volume" << map->dim() << endl;
 	}
@@ -249,10 +261,14 @@ int main(int argc, char *argv[])
 	{
 		FOPS::writeFile(map,name);
 		if( debug ) cout << "montool> Input map was cropped, padded or thresholded." << endl;
+		delete map;
+		delete map2;
 		exit(0);
 	}
 
 	correlateModelWithTarget(map);
+	delete map;
+	delete map2;
 
 	// Saving files
 
