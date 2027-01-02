@@ -46,6 +46,15 @@ endif()
 
 project(IMOD VERSION 1.06 LANGUAGES CXX)
 
+# IMODFIT_WERROR=ON turns every compiler warning into an error, chaconlib included (it is
+# fetched below, so it gets the flag too). The sources build without a warning under
+# gcc 13 with the flags of this file; off by default so a newer compiler that adds a
+# warning does not break the build. Verification builds should turn it on.
+option(IMODFIT_WERROR "Treat compiler warnings as errors" OFF)
+if(IMODFIT_WERROR)
+  add_compile_options(-Werror)
+endif()
+
 if(IMOD_INTEL AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM")
   message(FATAL_ERROR "IMOD_INTEL=ON needs the Intel oneAPI compiler icpx (compiler id IntelLLVM), "
                       "but CMake is using ${CMAKE_CXX_COMPILER} (${CMAKE_CXX_COMPILER_ID}).")
@@ -103,7 +112,7 @@ set(SRC ${CMAKE_SOURCE_DIR}/src)
 # the same as when the sources sat in src/.
 #   local checkout instead of the download:
 #   cmake -B build -DFETCHCONTENT_SOURCE_DIR_CHACONLIB=/path/to/chaconlib
-set(IMOD_CHACONLIB_TAG "539136d488f83b783d9142ee6c26ee6bcec636a8" CACHE STRING "chaconlib commit or tag to build against")
+set(IMOD_CHACONLIB_TAG "ef65f4cb42d8996ff93ac88614259bb863d631a6" CACHE STRING "chaconlib commit or tag to build against")
 include(FetchContent)
 FetchContent_Declare(chaconlib
   GIT_REPOSITORY https://github.com/chaconlab/chaconlib.git
@@ -225,7 +234,7 @@ set(_I3 -O3 -inline-level=2)
 if(IMOD_INTEL)
   set(_o ${_I3})
 else()
-  set(_o -O2 -Wall -fmessage-length=0 -fno-omit-frame-pointer)
+  set(_o -O2 -Wall -Wextra -fmessage-length=0 -fno-omit-frame-pointer)
 endif()
 imod_add_library(tools OUTPUT tools${_sfx} DIR libtools
   SOURCES Io.cpp Memstuff.cpp Surface.cpp
@@ -244,9 +253,8 @@ if(IMOD_INTEL)
   set(_o_pdb  -g ${_I3})
   set(_o_pdb2 -g ${_I3})
 else()
-  set(_o_pdb  -O2 -g -Wall -fmessage-length=0)
-  set(_o_pdb2 -O2 -g -Wall -fmessage-length=0 -fpermissive
-              -Wno-maybe-uninitialized -Wno-unused-but-set-variable)
+  set(_o_pdb  -O2 -g -Wall -Wextra -fmessage-length=0)
+  set(_o_pdb2 -O2 -g -Wall -Wextra -fmessage-length=0)
 endif()
 imod_add_library(pdb OUTPUT pdb${_sfx} DIR libpdb
   SOURCES ${_pdb_sources}
@@ -262,7 +270,7 @@ imod_add_library(pdb2 OUTPUT pdb2${_sfx} DIR libpdb
 if(IMOD_INTEL)
   set(_o ${_I3} -qmkl=sequential)
 else()
-  set(_o -O3 -g -Wall -fmessage-length=0 -fpermissive -fPIC)
+  set(_o -O3 -g -Wall -Wextra -fmessage-length=0 -fPIC)
 endif()
 imod_add_library(volume OUTPUT volume${_sfx} DIR libvolume
   SOURCES MarchingCubes.cpp ffourier.cpp fkernel.cpp fmask.cpp fmat.cpp fmod.cpp fpad.cpp
@@ -275,7 +283,7 @@ imod_add_library(volume OUTPUT volume${_sfx} DIR libvolume
 if(IMOD_INTEL)
   set(_o -g ${_I3})
 else()
-  set(_o -O3 -g -Wall -fmessage-length=0 -fpermissive)
+  set(_o -O3 -g -Wall -Wextra -fmessage-length=0)
 endif()
 imod_add_library(nma OUTPUT nma${_sfx} DIR libnma
   SOURCES libnma_affine.cpp libnma_cg.cpp libnma_def.cpp libnma_deriv.cpp libnma_diag.cpp
@@ -288,7 +296,7 @@ imod_add_library(nma OUTPUT nma${_sfx} DIR libnma
 if(IMOD_INTEL)
   set(_o ${_I3})
 else()
-  set(_o -O3 -g -Wall -fmessage-length=0 -fpermissive)
+  set(_o -O3 -g -Wall -Wextra -fmessage-length=0)
 endif()
 imod_add_library(nmafit OUTPUT nmafit${_sfx} DIR libnmafit
   SOURCES libnmafit.cpp
@@ -310,7 +318,7 @@ if(IMOD_INTEL)
 else()
   imod_add_tool(imodfit OUTPUT imodfit_gcc ROOT ${CHACONLIB_APPS} DIR nmafit SOURCES nmafit.cpp
     DEFINES VOLUME_INCLUDED FITTING
-    OPTIONS -O2 -g -Wall -fmessage-length=0
+    OPTIONS -O2 -g -Wall -Wextra -fmessage-length=0
     LIBS nma ${IMOD_ARPACK_LIB} ${IMOD_LAPACK_LIBS} gfortran
          nmafit volume pdb tools ${IMOD_FFTW3F_LIB} pthread rt)
 endif()
@@ -330,14 +338,14 @@ if(IMOD_INTEL)
 else()
   imod_add_tool(pdb2vol OUTPUT pdb2vol_gcc ROOT ${CHACONLIB_APPS} DIR pdb2vol SOURCES pdb2vol.cpp
     DEFINES VOLUME_INCLUDED
-    OPTIONS -O3 -g -Wall -fmessage-length=0
+    OPTIONS -O3 -g -Wall -Wextra -fmessage-length=0
     LIBS volume ${IMOD_FFTW3F_LIB} pdb tools)
   imod_add_tool(voltool OUTPUT voltool_gcc ROOT ${CHACONLIB_APPS} DIR voltool SOURCES voltool.cpp
     DEFINES VOLUME_INCLUDED
-    OPTIONS -O3 -g -Wall -fmessage-length=0
+    OPTIONS -O3 -g -Wall -Wextra -fmessage-length=0
     LIBS volume ${IMOD_FFTW3F_LIB} pdb tools)
   imod_add_tool(rmsd OUTPUT rmsd_gcc ROOT ${CHACONLIB_APPS} DIR rmsd SOURCES rmsd.cpp
-    OPTIONS -O3 -g -Wall -fmessage-length=0 -fpermissive
+    OPTIONS -O3 -g -Wall -Wextra -fmessage-length=0
     LIBS pdb2 tools)
 endif()
 
@@ -353,11 +361,11 @@ if(IMOD_BUILD_EXTRA_TOOLS)
       OPTIONS ${_I3} LINK_OPTIONS -O3 LIBS pdb2 tools)
   else()
     imod_add_tool(pdbtool OUTPUT pdbtool_gcc ROOT ${CHACONLIB_APPS} DIR pdb SOURCES pdb.cpp
-      OPTIONS -O2 -g -Wall -fmessage-length=0
+      OPTIONS -O2 -g -Wall -Wextra -fmessage-length=0
       LIBS pdb2 tools)
     imod_add_tool(montool OUTPUT montool_gcc DIR montool SOURCES montool.cpp
       DEFINES VOLUME_INCLUDED
-      OPTIONS -O3 -g -Wall -fmessage-length=0
+      OPTIONS -O3 -g -Wall -Wextra -fmessage-length=0
       LIBS nma volume ${IMOD_FFTW3F_LIB} pdb tools ${IMOD_NUMERIC_LIBS})
   endif()
 endif()
