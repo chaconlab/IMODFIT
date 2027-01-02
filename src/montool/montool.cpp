@@ -263,7 +263,7 @@ int main(int argc, char *argv[])
 void parseOptions(int argc, char** argv)
 {
 	string temp;
-	chacon::CmdLine cmd(argv[0],"   ", "1.05" );
+	chacon::CmdLine cmd("montool", "Normal modes of a PDB model against an EM map", "1.05" );
 
 	try {
 		//
