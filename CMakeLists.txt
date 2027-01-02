@@ -112,7 +112,7 @@ set(SRC ${CMAKE_SOURCE_DIR}/src)
 # the same as when the sources sat in src/.
 #   local checkout instead of the download:
 #   cmake -B build -DFETCHCONTENT_SOURCE_DIR_CHACONLIB=/path/to/chaconlib
-set(IMOD_CHACONLIB_TAG "6ab147a7ac5ec0e094f56f67d1713d628927c6dd" CACHE STRING "chaconlib commit or tag to build against")
+set(IMOD_CHACONLIB_TAG "6685764e64546d8c70a6a9acea8588ef53b2ed0f" CACHE STRING "chaconlib commit or tag to build against")
 include(FetchContent)
 FetchContent_Declare(chaconlib
   GIT_REPOSITORY https://github.com/chaconlab/chaconlib.git
@@ -322,6 +322,9 @@ else()
     LIBS nma ${IMOD_ARPACK_LIB} ${IMOD_LAPACK_LIBS} gfortran
          nmafit volume pdb tools ${IMOD_FFTW3F_LIB} pthread rt)
 endif()
+
+# chaconlib's XTC writer, for the --xtc option of nmafit.cpp
+target_link_libraries(imodfit PRIVATE chacon::xtc)
 
 # ---------------------------------------------------------------------------
 # Volume tools (chaconlib's apps/pdb2vol, apps/voltool) and rmsd (apps/rmsd)

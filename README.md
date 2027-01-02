@@ -78,7 +78,7 @@ required at configure time because `imodfit` needs them.
 | `IMOD_INTEL` | `OFF` | Intel oneAPI icpx + MKL instead of g++ + reference LAPACK/BLAS; the executables drop the `_gcc` suffix (`imodfit_mkl`, `pdb2vol`, `rmsd`) |
 | `IMOD_BUILD_EXTRA_TOOLS` | `OFF` | additionally build `pdbtool_gcc` (GCC) / `pdb` (Intel) and `montool_gcc` (GCC only); the default build produces exactly the binaries the old scripts did |
 | `IMOD_USE_ENV_FLAGS` | `OFF` | honour `CXXFLAGS`, `CFLAGS`, `CPPFLAGS` and `LDFLAGS` from the environment; off by default, and cleared before `project()`, so an active conda environment cannot silently change the numbers |
-| `IMOD_CHACONLIB_TAG` | `6ab147a` | chaconlib commit fetched by `FetchContent` |
+| `IMOD_CHACONLIB_TAG` | `6685764` | chaconlib commit fetched by `FetchContent` |
 | `IMOD_ARPACK_LIB`, `IMOD_LAPACK_LIB`, `IMOD_BLAS_LIB`, `IMOD_FFTW3F_LIB`, `IMOD_FFTW_INCLUDE_DIR` | autodetected | point CMake at one dependency directly |
 
 ## Other flavors
@@ -189,6 +189,10 @@ For flexible fitting of a single atomic structure into an EM density map enter t
 <tr>
 <td bgcolor="#F0F0F0 ">−t</td>
 <td>Outputs a Multi-PDB trajectory movie (&lt;basename_movie&gt;.pdb)</td>
+</tr>
+<tr>
+<td bgcolor="#F0F0F0 ">−−xtc</td>
+<td>Outputs the trajectory movie as a GROMACS .xtc file (&lt;basename&gt;_movie.xtc), plus a one-model PDB with the atom names (&lt;basename&gt;_movie_top.pdb), instead of a Multi-PDB. Enables −t.</td>
 </tr>
 <tr>
 <td bgcolor="#F0F0F0 ">−n &lt;int/float&gt;</td>
