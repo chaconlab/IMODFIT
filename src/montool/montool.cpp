@@ -220,7 +220,7 @@ int main(int argc, char *argv[])
 	// TARGET MAP
 	// Read Target Map
 	vlVolume *map = FOPS::readFile(in_map);
-	vlVolume *map2; // needed by "resize"
+	vlVolume *map2 = NULL; // needed by "resize"
 
 	if(resize_switch)
 		map2 = new vlVolume( map );
